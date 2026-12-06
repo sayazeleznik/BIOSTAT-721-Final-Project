@@ -5,10 +5,41 @@ date: "2026-12-06"
 output: word_document
 ---
 
-```{r setup, include=FALSE}
+```{r setup, include=FALSE, message = FALSE, warning = FALSE, echo = FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+
+library(dplyr)
+packageVersion("dplyr") ## 1.2.1
+library(Hmisc)
+packageVersion("Hmisc") ## 5.3.0
+library(ggplot2)
+packageVersion("ggplot2") ## 4.0.3
+library(patchwork)
+packageVersion("patchwork") ## 1.3.2
+```
+## Introduction  
+  
+For this project, I used version `r packageVersion("dplyr")` of the dplyr package, version `r packageVersion("Hmisc")` of the Hmisc package, version `r packageVersion("ggplot2")` of the ggplot2 package, version `r packageVersion("patchwork")` of the patchwork package, 
+  
+```{r, echo = FALSE}
+
 ```
 
 ## Part 1  
-## Part 2
-## Part 3
+```{r}
+## Creating a simulation study
+```
+  
+## Part 2  
+  
+From Part 1, we see that... Therefore, I chose ___ as the interval estimation method.  
+  
+## Part 3  
+```{r}
+## Reading in the data
+sample_data <- read.csv("mortality_data.csv")
+
+## 95% Confidence Interval using the ____ method
+```
+  
+
