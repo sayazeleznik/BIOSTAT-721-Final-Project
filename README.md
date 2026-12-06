@@ -1,15 +1,27 @@
 # BIOSTAT-721-Final-Project  
 
 ## Project's purpose  
-## Data source  
+The purpose of this project is to compare the performance of the Asymptotic (Wald), Wilson, and Exact binomial (Clopper-Pearson) interval methods with the goal of applying the selected method to patient mortality data. 
+
+## Data 
+Data from 62 patients containing the following variables:
+- `id`: patient ID  
+- `death`: mortality status (1 = died, 0 = alive)
+- `sex`: patient sex (M = male, F = female)  
+
 ## File structure  
 The repository contains the following files:  
-- ``: data  
-- ``: RMarkdown document containing the  
-- ``: Final knitted Word report (hiding code)  
+- `.gitignore`
+- `BIOSTAT-721-Final-Project.Rproj`:
+- `Final_Project_R_Markdown.Rmd`: RMarkdown document containing the  
 - `README.md`: Project overview, data sources, file structure, and instructions for reproducing the analysis
+- `mortality_data.csv`: raw data
+- - ``: Final knitted Word report (hiding code)  
 
 ## How to reproduce  
 For this project, I used version 1.3.2 of the tidyr package, 1.2.1 of the dplyr package, version 5.3.0 of the Hmisc package, version 1.4.0 of the gt package, and version 4.0.3 of the ggplot2 package.  
 To access the files, clone or download this repository from GitHub, open the `BIOSTAT-721-Final-Project` project in RStudio, ensure that the `mortality_data.csv` and `Final_Project_R_Markdown.Rmd` are located in the project directory, install/update any packages that are necessary, open `Final_Project_R_Markdown.Rmd` in RStudio, select "Knit" to generate the Word report.  
-The analysis will require... 
+The analysis will require...   
+
+## Author & Date  
+Saya Zeleznik. December 6th, 2026. 
