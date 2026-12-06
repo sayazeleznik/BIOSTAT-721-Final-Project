@@ -18,6 +18,8 @@ knitr::opts_chunk$set(
 ## - Personal comments
 # - Commented out code
 
+R.version.string ## 4.5.1 (2025-06-13 ucrt)
+
 library(tidyr)
 packageVersion("tidyr") ## 1.3.2
 library(dplyr)
@@ -31,7 +33,7 @@ packageVersion("ggplot2") ## 4.0.3
 ```
 ## Introduction  
   
-For this project, I used version `r packageVersion("tidyr")` of the tidyr package, `r packageVersion("dplyr")` of the dplyr package, version `r packageVersion("Hmisc")` of the Hmisc package, version `r packageVersion("gt")` of the gt package, and version `r packageVersion("ggplot2")` of the ggplot2 package.
+For this project, I am running `r R.version.string` with version `r packageVersion("tidyr")` of the tidyr package, version `r packageVersion("dplyr")` of the dplyr package, version `r packageVersion("Hmisc")` of the Hmisc package, version `r packageVersion("gt")` of the gt package, and version `r packageVersion("ggplot2")` of the ggplot2 package.
 <br>
 
 Github link: https://github.com/sayazeleznik/BIOSTAT-721-Final-Project.
