@@ -25,10 +25,36 @@ For this project, I used version `r packageVersion("dplyr")` of the dplyr packag
 
 ```
 
-## Part 1  
+## Part 1. Simulation Study  
 ```{r}
+## Parameters
+## Sample size (n)
+n <-  
+## True mortality proportions (theta)
+theta <- 
+## No. of simulations for each combination of n and theta 
+reps <- 10000
+
+## Set seed
+set.seed(123)
+
 ## Creating a simulation study
+simulation <- function(n, theta, reps) {
+  ## Generating the death counts
+  ## Calculate confidence intervals
+  ## Calculate coverage probability
+  ## Calculate interval width
+}
 ```
+
+```{r}
+## Tables
+```
+
+```{r}
+## Plot 
+```
+
   
 ## Part 2  
   
