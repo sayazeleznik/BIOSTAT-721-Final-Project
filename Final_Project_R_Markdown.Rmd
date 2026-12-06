@@ -8,6 +8,9 @@ output: word_document
 ```{r setup, include = FALSE, message = FALSE, warning = FALSE, echo = FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 
+## - Personal comments
+# - Commented out code
+
 library(tidyr)
 packageVersion("tidyr") ## 1.3.2
 library(dplyr)
@@ -24,6 +27,11 @@ packageVersion("patchwork") ## 1.3.2
 ## Introduction  
   
 For this project, I used version `r packageVersion("tidyr")` of the tidyr package, `r packageVersion("dplyr")` of the dplyr package, version `r packageVersion("Hmisc")` of the Hmisc package, version `r packageVersion("gt")` of the gt package, version `r packageVersion("ggplot2")` of the ggplot2 package, version `r packageVersion("patchwork")` of the patchwork package, 
+<br>
+
+Github link: https://github.com/sayazeleznik/BIOSTAT-721-Final-Project.
+<br>
+
   
 ## Part 1. Simulation Study & Results  
 ```{r, echo = FALSE}
@@ -131,12 +139,13 @@ table_1 <- simulation_results |>
 table_1 |> 
   gt() |> 
   tab_header(
-    title = "Table 1. Coverage Probability",
+    title = "Coverage Probability",
     subtitle = "For each combination of sample size (n) and true mortality proportion (theta)."
-  )
+  ) 
   
 ```
-  
+<br> 
+    
 ```{r, echo = FALSE}
 ## Table 2. Average interval width
 table_2 <- simulation_results |> 
@@ -151,12 +160,12 @@ table_2 <- simulation_results |>
 table_2 |> 
   gt() |> 
   tab_header(
-    title = "Table 2. Average Interval Width",
+    title = "Average Interval Width",
     subtitle = "For each combination of sample size (n) and true mortality proportion (theta)."
   ) 
 ```
 
-
+\newpage
 ```{r, echo = FALSE}
 ## Figure 1. Coverage Probability Plot
 ## x-axis: sample size
@@ -200,7 +209,9 @@ ggplot(simulation_results,
   theme_minimal()
   
 ```
-  
+
+<br>
+
 ```{r, echo = FALSE}
 ## Figure 2. Average Interval Width Plot
 ## x-axis: sample size
@@ -238,17 +249,121 @@ ggplot(simulation_results,
   theme_minimal()
 ```
 
-  
+\newpage 
 ## Part 2  
   
-From Part 1, we see that... Therefore, I chose ___ as the interval estimation method.  
+From Part 1, we see that for the value of theta = 0.05, the Exact and Wilson interval methods have a coverage probability near 0.95 for all sample sizes, with the Wilson interval method having a slightly smaller average confidence interval width; for theta = 0.15, all three interval methods have a coverage probability of 0.95 for sample sizes greater than or equal to 40, with all three having comparable average interval widths. Therefore, I chose the Wilson interval method.
+
+<br>
   
 ## Part 3  
 ```{r, echo = FALSE}
 ## Reading in the data
 sample_data <- read.csv("mortality_data.csv")
 
-## 95% Confidence Interval using the ____ method
+## Reviewing the data
+## data frame
+## 62 observations of 3 variables: id, death, sex
+# str(sample_data)
+# unique(sample_data$id)
+# unique(sample_data$death)
+# unique(sample_data$sex)
+## Missing values in death and sex columns
+
+## No. of missing values (-999) in the death and sex columns
+## 1 missing value from death column
+# sample_data$death[sample_data$death == -999]
+
+## 2 missing values from sex column
+# sample_data$sex[sample_data$sex == -999]
+
+## Clean data (remove -999 from death and sex columns)
+sample_data <- sample_data |> 
+  filter(!death == -999) |> 
+  filter(!sex == -999)
+
+## Checking that 3 total values were removed
+## Length is 62 - 3 = 59
+# length(sample_data$death) 
+
+## Length is 62 - 3 = 59
+# length(sample_data$sex)
 ```
+  
+I excluded 3 records that included missing data: the death column contained 1 missing value, and the sex column contained 2 missing values.
+
+```{r, echo = FALSE}
+## Function to calculate 95% confidence interval using Wilson method
+calculate_wilson <- function(data, group) {
+  
+  ## Calculating sample size (n)
+  n <- nrow(data)
+  
+  ## No. of deaths 
+  deaths <- sum(data$death == 1)
+  
+  ## Calculate 95% confidence interval using Wilson interval method
+  ci <- binconf(
+    deaths,
+    n,
+    method = "wilson"
+  )
+  
+  ## Saving results in data frame
+  data.frame(
+    Group = group,
+    N = n,
+    Deaths = deaths,
+    Proportion = ci[1, "PointEst"],
+    Lower = ci[1, "Lower"],
+    Upper = ci[1, "Upper"]
+  )
+}
+```
+
+```{r, echo = FALSE}
+## Creating female data set
+female_data <- sample_data |> 
+  filter(sex == "F")
+
+## Creating male data set
+male_data <- sample_data |> 
+  filter(sex == "M")
+
+## Calculating all 95% confidence intervals using Wilson method
+mortality_results <- bind_rows(
+  
+  ## 95% Confidence Interval (Wilson) around proportion of deaths overall 
+  calculate_wilson(
+    sample_data, "Overall"
+  ),
+  
+  ## 95% Confidence Interval (Wilson) around proportion of deaths for females
+  calculate_wilson(
+    female_data, "Female"
+  ),
+  
+  ## 95% Confidence Interval (Wilson) around proportion of deaths for males
+  calculate_wilson(
+    male_data, "Male"
+  )
+)
+
+## Round results to 3 decimal places
+mortality_results <- mortality_results |> 
+  mutate(
+    Proportion = round(Proportion, 3),
+    Lower = round(Lower, 3),
+    Upper = round(Upper, 3)
+  )
+
+mortality_results |> 
+  gt() |> 
+  tab_header(
+    title = "95% Confidence Intervals: Wilson Method",
+    subtitle = "Overall and divided by sex."
+  )
+```
+
   
 
