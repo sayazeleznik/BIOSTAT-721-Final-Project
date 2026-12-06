@@ -16,7 +16,7 @@ The repository contains the following files:
 - `Final_Project_R_Markdown.Rmd`: RMarkdown document containing the  
 - `README.md`: Project overview, data sources, file structure, and instructions for reproducing the analysis
 - `mortality_data.csv`: raw data
-- ``: Final knitted Word report (hiding code)  
+- `Final_Project_R_Markdown.docx`: Final knitted Word report (hiding code)  
 
 ## How to reproduce  
 For this project, I used version 1.3.2 of the tidyr package, 1.2.1 of the dplyr package, version 5.3.0 of the Hmisc package, version 1.4.0 of the gt package, and version 4.0.3 of the ggplot2 package.  
