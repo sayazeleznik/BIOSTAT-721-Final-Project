@@ -5,13 +5,17 @@ date: "2026-12-06"
 output: word_document
 ---
 
-```{r setup, include=FALSE, message = FALSE, warning = FALSE, echo = FALSE}
+```{r setup, include = FALSE, message = FALSE, warning = FALSE, echo = FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 
+library(tidyr)
+packageVersion("tidyr") ## 1.3.2
 library(dplyr)
 packageVersion("dplyr") ## 1.2.1
 library(Hmisc)
 packageVersion("Hmisc") ## 5.3.0
+library(gt)
+packageVersion("gt") ## 1.4.0
 library(ggplot2)
 packageVersion("ggplot2") ## 4.0.3
 library(patchwork)
@@ -19,40 +23,219 @@ packageVersion("patchwork") ## 1.3.2
 ```
 ## Introduction  
   
-For this project, I used version `r packageVersion("dplyr")` of the dplyr package, version `r packageVersion("Hmisc")` of the Hmisc package, version `r packageVersion("ggplot2")` of the ggplot2 package, version `r packageVersion("patchwork")` of the patchwork package, 
+For this project, I used version `r packageVersion("tidyr")` of the tidyr package, `r packageVersion("dplyr")` of the dplyr package, version `r packageVersion("Hmisc")` of the Hmisc package, version `r packageVersion("gt")` of the gt package, version `r packageVersion("ggplot2")` of the ggplot2 package, version `r packageVersion("patchwork")` of the patchwork package, 
   
+## Part 1. Simulation Study & Results  
 ```{r, echo = FALSE}
-
-```
-
-## Part 1. Simulation Study  
-```{r}
-## Parameters
+## General Parameters:
 ## Sample size (n)
-n <-  
+n <- c(10, 20, 40, 100)
+
 ## True mortality proportions (theta)
-theta <- 
+theta <- c(0.05, 0.15)
+
 ## No. of simulations for each combination of n and theta 
 reps <- 10000
 
-## Set seed
-set.seed(123)
+## Creating all possible combinations of n and theta:
+arguments <- expand_grid(n, theta)
+```
 
+```{r, echo = FALSE}
 ## Creating a simulation study
 simulation <- function(n, theta, reps) {
+  
   ## Generating the death counts
-  ## Calculate confidence intervals
-  ## Calculate coverage probability
-  ## Calculate interval width
+  x <- rbinom(reps, size = n, prob = theta)
+  
+  ## Calculate confidence intervals:
+  ## Asymptotic (Wald) interval 
+  asymptotic <- binconf(x, n, method = "asymptotic")
+  
+  ## Wilson interval
+  wilson <- binconf(x, n, method = "wilson")
+  
+  ## Exact binomial (Clopper-Pearson) interval
+  exact <- binconf(x, n, method = "exact")
+  
+  ## Store calculated intervals
+  intervals <- list(
+    Exact = exact,
+    Wilson = wilson,
+    Asymptotic = asymptotic
+  )
+  
+  ## Saving results 
+  results <- lapply(names(intervals), function(method) {
+    
+    ## Saving confidence intervals from intervals
+    ci <- intervals[[method]]
+    
+    ## Calculating coverage probability
+    coverage <- mean(ci[, "Lower"] <= theta & 
+                       ci[, "Upper"] >= theta)
+    
+    ## Calculating average interval width
+    ave_width <- mean(ci[, "Upper"] - ci[, "Lower"])
+    
+    ## Saving everything in a data frame
+    data.frame(
+      Method = method,
+      Coverage = coverage,
+      Ave_width = ave_width
+    )
+  })
+  
+  ## Saving results
+  results <- bind_rows(results)
+  
+  ## Saving simulation conditions
+  results$n <- n
+  results$theta <- theta
+  
+  return(results)
 }
 ```
 
-```{r}
-## Tables
+```{r, echo = FALSE}
+## Set seed
+set.seed(123)
+
+## Running simulation
+simulation_results <- bind_rows(
+  
+  ## Run the function for each possible combination of arguments
+  lapply(1:nrow(arguments), function(i) {
+    
+    ## Grabbing parameters from arguments tibble
+    simulation(
+      n = arguments$n[i],
+      theta = arguments$theta[i],
+      reps = reps
+    )
+  })
+)
 ```
 
-```{r}
-## Plot 
+```{r, echo = FALSE}
+## Table 1. Coverage probability
+table_1 <- simulation_results |> 
+  select(theta, n, Method, Coverage) |> 
+  pivot_wider(
+    names_from = Method,
+    values_from = Coverage
+  ) |> 
+  arrange(theta, n) |> 
+  mutate(across(where(is.numeric), ~ round(.x, 3)))
+
+table_1 |> 
+  gt() |> 
+  tab_header(
+    title = "Table 1. Coverage Probability",
+    subtitle = "For each combination of sample size (n) and true mortality proportion (theta)."
+  )
+  
+```
+  
+```{r, echo = FALSE}
+## Table 2. Average interval width
+table_2 <- simulation_results |> 
+  select(theta, n, Method, Ave_width) |> 
+  pivot_wider(
+    names_from = Method,
+    values_from = Ave_width
+  ) |> 
+  arrange(theta, n) |> 
+  mutate(across(where(is.numeric), ~ round(.x, 3)))
+
+table_2 |> 
+  gt() |> 
+  tab_header(
+    title = "Table 2. Average Interval Width",
+    subtitle = "For each combination of sample size (n) and true mortality proportion (theta)."
+  ) 
+```
+
+
+```{r, echo = FALSE}
+## Figure 1. Coverage Probability Plot
+## x-axis: sample size
+## y-axis: coverage probability
+
+ggplot(simulation_results,
+       aes(x = n, y = Coverage,
+           color = Method, group = Method)) +
+  
+  ## Add lines
+  geom_line() + 
+  
+  ## Add points
+  geom_point(size = 2) +
+  
+  ## Add horizontal line
+  geom_hline(
+    yintercept = 0.95,
+    linetype = "dashed"
+  ) +
+  
+  ## Separates theta values into two panels
+  facet_wrap(~ theta,
+             labeller = label_both) + 
+  
+  ## Set custom x-breaks
+  scale_x_continuous(
+    breaks = c(10, 20, 40, 100)
+  ) +
+  
+  ## Rotate x-labels for legibility
+  guides(x = guide_axis(angle = 45)) + 
+  
+  ## x- and y-labels
+  labs(
+    title = "Figure 1. Coverage Probability by Confidence Interval Method",
+    x = "Sample Size (n)",
+    y = "Coverage Probability",
+    color = "Interval Method"
+  ) +
+  theme_minimal()
+  
+```
+  
+```{r, echo = FALSE}
+## Figure 2. Average Interval Width Plot
+## x-axis: sample size
+## y-axis: average interval width
+
+ggplot(simulation_results,
+       aes(x = n, y = Ave_width,
+           color = Method, group = Method)) + 
+  
+  ## Adding lines
+  geom_line() + 
+  
+  ## Adding points
+  geom_point() + 
+  
+  ## Separating theta values into two panels
+  facet_wrap(~ theta,
+             labeller = label_both) +
+  
+  ## Set custom x-breaks
+  scale_x_continuous(
+    breaks = c(10, 20, 40, 100)
+  ) + 
+  
+  ## Rotate x-labels for legibility
+  guides(x = guide_axis(angle = 45)) + 
+  
+  ## Adding x- and y-labels
+  labs(
+    title = "Figure 2. Average Confidence Interval Width by Metohd",
+    x = "Sample Size (n)",
+    y = "Average Confidence Interval Width",
+    color = "Interval Method"
+  ) +
+  theme_minimal()
 ```
 
   
@@ -61,7 +244,7 @@ simulation <- function(n, theta, reps) {
 From Part 1, we see that... Therefore, I chose ___ as the interval estimation method.  
   
 ## Part 3  
-```{r}
+```{r, echo = FALSE}
 ## Reading in the data
 sample_data <- read.csv("mortality_data.csv")
 
