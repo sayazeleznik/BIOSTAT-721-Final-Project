@@ -6,7 +6,15 @@ output: word_document
 ---
 
 ```{r setup, include = FALSE, message = FALSE, warning = FALSE, echo = FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_chunk$set(
+  
+  ## Hiding code
+  echo = TRUE,
+  
+  ## Setting figure dimensions
+  fig.width = 8,
+  fig.height = 5,
+  out.width = "105%")
 
 ## - Personal comments
 # - Commented out code
@@ -21,12 +29,10 @@ library(gt)
 packageVersion("gt") ## 1.4.0
 library(ggplot2)
 packageVersion("ggplot2") ## 4.0.3
-library(patchwork)
-packageVersion("patchwork") ## 1.3.2
 ```
 ## Introduction  
   
-For this project, I used version `r packageVersion("tidyr")` of the tidyr package, `r packageVersion("dplyr")` of the dplyr package, version `r packageVersion("Hmisc")` of the Hmisc package, version `r packageVersion("gt")` of the gt package, version `r packageVersion("ggplot2")` of the ggplot2 package, version `r packageVersion("patchwork")` of the patchwork package, 
+For this project, I used version `r packageVersion("tidyr")` of the tidyr package, `r packageVersion("dplyr")` of the dplyr package, version `r packageVersion("Hmisc")` of the Hmisc package, version `r packageVersion("gt")` of the gt package, and version `r packageVersion("ggplot2")` of the ggplot2 package.
 <br>
 
 Github link: https://github.com/sayazeleznik/BIOSTAT-721-Final-Project.
@@ -44,6 +50,7 @@ theta <- c(0.05, 0.15)
 
 ## No. of simulations for each combination of n and theta 
 reps <- 10000
+
 
 ## Creating all possible combinations of n and theta:
 arguments <- expand_grid(n, theta)
@@ -126,7 +133,7 @@ simulation_results <- bind_rows(
 ```
 
 ```{r, echo = FALSE}
-## Table 1. Coverage probability
+## Selecting data for Table 1
 table_1 <- simulation_results |> 
   select(theta, n, Method, Coverage) |> 
   pivot_wider(
@@ -136,18 +143,26 @@ table_1 <- simulation_results |>
   arrange(theta, n) |> 
   mutate(across(where(is.numeric), ~ round(.x, 3)))
 
+## Table 1. Coverage probability
 table_1 |> 
+  
+  ## Creating table
   gt() |> 
+  
+  ## Adding titles
   tab_header(
     title = "Coverage Probability",
     subtitle = "For each combination of sample size (n) and true mortality proportion (theta)."
-  ) 
+  ) |> 
+  
+  ## Adding table number
+  tab_caption("Table 1")
   
 ```
 <br> 
     
 ```{r, echo = FALSE}
-## Table 2. Average interval width
+## Selecting data for Table 2
 table_2 <- simulation_results |> 
   select(theta, n, Method, Ave_width) |> 
   pivot_wider(
@@ -157,12 +172,21 @@ table_2 <- simulation_results |>
   arrange(theta, n) |> 
   mutate(across(where(is.numeric), ~ round(.x, 3)))
 
+
+## Table 2. Average interval width
 table_2 |> 
+  
+  ## Creating table
   gt() |> 
+  
+  ## Adding titles
   tab_header(
     title = "Average Interval Width",
     subtitle = "For each combination of sample size (n) and true mortality proportion (theta)."
-  ) 
+  ) |> 
+  
+  ## Numbering tables
+  tab_caption("Table 2")
 ```
 
 \newpage
@@ -206,7 +230,20 @@ ggplot(simulation_results,
     y = "Coverage Probability",
     color = "Interval Method"
   ) +
-  theme_minimal()
+  
+  ## Setting theme
+  theme_minimal() +
+  
+  ## Changing font sizes for legibility
+  theme(
+    plot.title = element_text(size = 19),
+    axis.title.x = element_text(size = 14),
+    axis.title.y = element_text(size = 14),
+    axis.text = element_text(size = 13),
+    strip.text = element_text(size = 14),
+    legend.title = element_text(size = 14),
+    legend.text = element_text(size = 13)
+  ) 
   
 ```
 
@@ -241,12 +278,25 @@ ggplot(simulation_results,
   
   ## Adding x- and y-labels
   labs(
-    title = "Figure 2. Average Confidence Interval Width by Metohd",
+    title = "Figure 2. Average Confidence Interval Width by Method",
     x = "Sample Size (n)",
     y = "Average Confidence Interval Width",
     color = "Interval Method"
   ) +
-  theme_minimal()
+  
+  ## Setting theme
+  theme_minimal() +
+  
+  ## Changing font sizes for legibility
+  theme(
+    plot.title = element_text(size = 19),
+    axis.title.x = element_text(size = 14),
+    axis.title.y = element_text(size = 14),
+    axis.text = element_text(size = 13),
+    strip.text = element_text(size = 14),
+    legend.title = element_text(size = 14),
+    legend.text = element_text(size = 13)
+  ) 
 ```
 
 \newpage 
@@ -357,12 +407,20 @@ mortality_results <- mortality_results |>
     Upper = round(Upper, 3)
   )
 
+## Table 3. 95% CIs using Wilson
 mortality_results |> 
+  
+  ## Creating table
   gt() |> 
+  
+  ## Adding titles
   tab_header(
     title = "95% Confidence Intervals: Wilson Method",
     subtitle = "Overall and divided by sex."
-  )
+  ) |> 
+  
+  ## Numbering tables
+  tab_caption("Table 3")
 ```
 
   
