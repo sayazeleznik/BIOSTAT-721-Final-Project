@@ -1,7 +1,7 @@
 # BIOSTAT-721-Final-Project  
 
 ## Project's purpose  
-The purpose of this project is to compare the performance of the Asymptotic (Wald), Wilson, and Exact binomial (Clopper-Pearson) interval methods with the goal of applying the selected method to patient mortality data. 
+The purpose of this project is to compare the performance of the Asymptotic (Wald), Wilson, and Exact binomial (Clopper-Pearson) interval methods by their coverage probability and average interval width, with the goal of applying the selected method to patient mortality data. 
 
 ## Data 
 Data from 62 patients containing the following variables:
