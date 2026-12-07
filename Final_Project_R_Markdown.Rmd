@@ -154,7 +154,7 @@ table_1 |>
   
   ## Adding titles
   tab_header(
-    title = "Table 1. Coverage Probability",
+    title = "Coverage Probability",
     subtitle = "For each combination of sample size (n) and true mortality\
     proportion (theta)."
   ) 
@@ -182,7 +182,7 @@ table_2 |>
   
   ## Adding titles
   tab_header(
-    title = "Table 2. Average Interval Width",
+    title = "Average Interval Width",
     subtitle = "For each combination of sample size (n) and true mortality\
     proportion (theta)."
   ) 
@@ -347,7 +347,7 @@ sex_data <- sample_data |>
 
 ```
   
-To calculate the 95% confidence interval around the proportion of deaths in the full sample, I excluded 1 patient record that included a missing value in the death column. To calculate the 95% confidence intervals around the proportion of deaths for each sex group, I removed 3 patient records: 1 missing data in the death column, and 2 missing data in the sex column.  
+To calculate the 95% confidence interval around the proportion of deaths in the full sample, I excluded 1 patient record that included a missing value in the death column. To calculate the 95% confidence intervals around the proportion of deaths for each sex group, I removed 3 patient records: 1 missing a value in the death column, and 2 missing values in the sex column.  
   
 ```{r, echo = FALSE}
 ## Function to calculate 95% confidence interval using Wilson method
@@ -431,7 +431,7 @@ mortality_results |>
   
   ## Adding titles
   tab_header(
-    title = "Table 3. 95% Confidence Intervals: Wilson Method",
+    title = "95% Confidence Intervals: Wilson Method",
     subtitle = "Overall and divided by sex."
   ) 
 ```
