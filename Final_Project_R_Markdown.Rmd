@@ -81,10 +81,10 @@ simulation <- function(n, theta, reps) {
     Asymptotic = asymptotic
   )
   
-  ## Saving results 
+  ## Saving results for each type of interval
   results <- lapply(names(intervals), function(method) {
     
-    ## Saving confidence intervals from intervals
+    ## Saving confidence intervals 
     ci <- intervals[[method]]
     
     ## Calculating coverage probability
@@ -109,7 +109,8 @@ simulation <- function(n, theta, reps) {
   results$n <- n
   results$theta <- theta
   
-  return(results)
+  ## Return results
+  results
 }
 
 ```
@@ -153,13 +154,10 @@ table_1 |>
   
   ## Adding titles
   tab_header(
-    title = "Coverage Probability",
+    title = "Table 1. Coverage Probability",
     subtitle = "For each combination of sample size (n) and true mortality\
     proportion (theta)."
-  ) |> 
-  
-  ## Adding table number
-  tab_caption("Table 1")
+  ) 
   
 ```
 <br> 
@@ -184,13 +182,10 @@ table_2 |>
   
   ## Adding titles
   tab_header(
-    title = "Average Interval Width",
+    title = "Table 2. Average Interval Width",
     subtitle = "For each combination of sample size (n) and true mortality\
     proportion (theta)."
-  ) |> 
-  
-  ## Numbering tables
-  tab_caption("Table 2")
+  ) 
 ```
 
 \newpage
@@ -306,8 +301,8 @@ ggplot(simulation_results,
 \newpage 
 ## Part 2  
   
-From Part 1, we see that for the value of theta = 0.05, the Exact and Wilson interval methods have a coverage probability near 0.95 for all sample sizes, with the Wilson interval method having a slightly smaller average confidence interval width; for theta = 0.15, all three interval methods have a coverage probability of 0.95 for sample sizes greater than or equal to 40, with all three having comparable average interval widths. I, therefore, chose the Wilson interval method because it provides a reasonable balance between coverage probability and average confidence interval width.
-
+Based on the simulation results in Part 1, I selected the Wilson interval method because it provides a reasonable balance between coverage probability and average confidence interval width, generally maintaining coverage closer to 0.95 than the Asymptotic method (which fell well below 0.95 and did not perform well for small sample sizes) while producing narrower confidence intervals than the Exact method. Although the coverage of the Wilson method was slightly below 0.95 for the smallest sample sizes when $\theta$ = 0.05, it offers the best overall compromise between coverage and precision.  
+  
 <br>
   
 ## Part 3  
@@ -331,21 +326,29 @@ sample_data <- read.csv("mortality_data.csv")
 ## 2 missing values from sex column
 # sample_data$sex[sample_data$sex == -999]
 
-## Clean data (remove -999 from death and sex columns)
-sample_data <- sample_data |> 
+## Clean data for overall mortality estimate
+## (only exclude patients with missing death measure)
+overall_data <- sample_data |> 
+  filter(!death == -999)
+
+## Checking that 1 data point was removed
+## Length is 62 - 1 = 61
+# length(overall_data$death)
+
+## Clean data for sex-specific confidence interval estimates
+## (remove -999 from death and sex columns)
+sex_data <- sample_data |> 
   filter(!death == -999) |> 
   filter(!sex == -999)
 
 ## Checking that 3 total values were removed
 ## Length is 62 - 3 = 59
-# length(sample_data$death) 
+# length(sex_data$death)
 
-## Length is 62 - 3 = 59
-# length(sample_data$sex)
 ```
   
-I excluded 3 patient records that included missing data: the death column contained 1 missing value, and the sex column contained 2 missing values.
-
+To calculate the 95% confidence interval around the proportion of deaths in the full sample, I excluded 1 patient record that included a missing value in the death column. To calculate the 95% confidence intervals around the proportion of deaths for each sex group, I removed 3 patient records: 1 missing data in the death column, and 2 missing data in the sex column.  
+  
 ```{r, echo = FALSE}
 ## Function to calculate 95% confidence interval using Wilson method
 calculate_wilson <- function(data, group) {
@@ -377,11 +380,11 @@ calculate_wilson <- function(data, group) {
 
 ```{r, echo = FALSE}
 ## Creating female data set
-female_data <- sample_data |> 
+female_data <- sex_data |> 
   filter(sex == "F")
 
 ## Creating male data set
-male_data <- sample_data |> 
+male_data <- sex_data |> 
   filter(sex == "M")
 
 
@@ -390,7 +393,7 @@ mortality_results <- bind_rows(
   
   ## 95% Confidence Interval (Wilson) around proportion of deaths: full sample
   calculate_wilson(
-    sample_data, "Overall"
+    overall_data, "Overall"
   ),
   
   ## 95% Confidence Interval (Wilson) around proportion of deaths for females
@@ -404,13 +407,19 @@ mortality_results <- bind_rows(
   )
 )
 
+## Renaming columns
+mortality_results <- mortality_results |> 
+  rename(
+    `Lower 95% CI` = Lower,
+    `Upper 95% CI` = Upper
+  ) 
 
 ## Round results to 3 decimal places
 mortality_results <- mortality_results |> 
   mutate(
     Proportion = round(Proportion, 3),
-    Lower = round(Lower, 3),
-    Upper = round(Upper, 3)
+    `Lower 95% CI` = round(`Lower 95% CI`, 3),
+    `Upper 95% CI` = round(`Upper 95% CI`, 3)
   )
 
 
@@ -422,12 +431,9 @@ mortality_results |>
   
   ## Adding titles
   tab_header(
-    title = "95% Confidence Intervals: Wilson Method",
+    title = "Table 3. 95% Confidence Intervals: Wilson Method",
     subtitle = "Overall and divided by sex."
-  ) |> 
-  
-  ## Numbering tables
-  tab_caption("Table 3")
+  ) 
 ```
 
 <br>
