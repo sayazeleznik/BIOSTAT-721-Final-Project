@@ -12,7 +12,7 @@ Data from 62 patients containing the following variables:
 ## File structure  
 The repository contains the following files:  
 - `.gitignore`
-- `BIOSTAT-721-Final-Project.Rproj`
+- `BIOSTAT-721-Final-Project.Rproj`: R project
 - `Final_Project_R_Markdown.Rmd`: RMarkdown document containing the `simulation()` function, summary tables and figures, and `calculate_wilson()` function
 - `Final_Project_R_Markdown.docx`: Final knitted Word report (hiding code)  
 - `README.md`: Project overview, data sources, file structure, and instructions for reproducing the analysis
