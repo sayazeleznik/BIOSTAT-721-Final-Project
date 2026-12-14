@@ -4,10 +4,11 @@
 The purpose of this project is to compare the performance of the Asymptotic (Wald), Wilson, and Exact binomial (Clopper-Pearson) interval methods by their coverage probability and average interval width, with the goal of applying the selected method to patient mortality data. 
 
 ## Data 
-Data from 62 patients containing the following variables:
-- `id`: patient ID  
-- `death`: mortality status (1 = died, 0 = alive)
-- `sex`: patient sex (M = male, F = female)  
+| Variable | Definition | Value | Value Label | 
+| :--- | :--- | :--- | 
+| `id` | Unique patient ID | NA | NA | 
+| `death` | Mortality | 1, 0 | Died, alive | 
+| `sex` | Patient sex | M, F | Male, female |
 
 ## File structure  
 The repository contains the following files:  
