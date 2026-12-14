@@ -5,7 +5,7 @@ The purpose of this project is to compare the performance of the Asymptotic (Wal
 
 ## Data 
 | Variable | Definition | Value | Value Label | 
-| :--- | :--- | :--- | 
+| :--- | :--- | :--- | :--- | 
 | `id` | Unique patient ID | NA | NA | 
 | `death` | Mortality | 1, 0 | Died, alive | 
 | `sex` | Patient sex | M, F | Male, female |
